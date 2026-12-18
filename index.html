@@ -1890,6 +1890,16 @@
       .then(() => console.log('Service Worker terdaftar!'))
       .catch((err) => console.error('Gagal mendaftar SW:', err));
   }
-</script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+        .then((reg) => {
+          // Paksa cek pembaruan setiap kali aplikasi dibuka
+          reg.update();
+          console.log('Service Worker aktif & mengecek update');
+        })
+        .catch((err) => console.error('Gagal mendaftar SW:', err));
+    });
+  }
 </body>
 </html>
