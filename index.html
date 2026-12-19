@@ -463,7 +463,6 @@
           </div>
         </div>
         <div id="atmCardsContainer"></div>
-
         <div class="sec-head">
           <span class="sec-title">Transaksi Terakhir</span>
           <button type="button" class="sec-link" data-jump="rekapan">Lihat Semua ›</button>
@@ -1822,10 +1821,116 @@
       document.getElementById('btnCloseRekSheet').addEventListener('click', () => rekSheetBackdrop.classList.remove('show'));
       document.getElementById('rekForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        gasClient.simpanRekening({ id: document.getElementById('rekIdInput').value, nama: document.getElementById('rekNamaInput').value.trim(), tipe: document.getElementById('rekTipeInput').value, noHint: document.getElementById('rekHintInput').value.trim(), saldoAwal: document.getElementById('rekSaldoAwalInput').value, minSaldo: document.getElementById('rekMinSaldoInput').value || 0, warna: document.getElementById('rekWarnaInput').value, bulanFilter: document.getElementById('filterBulan').value, tahunFilter: document.getElementById('filterTahun').value })
-          .withSuccessHandler(data => { renderRingkasan(data, false); rekSheetBackdrop.classList.remove('show'); showToast('Kartu disimpan'); });
-      });
+        const rekId = document.getElementById('rekIdInput').value;
+        const nama = document.getElementById('rekNamaInput').value.trim();
+        const bln = document.getElementById('filterBulan').value;
+        const thn = document.getElementById('filterTahun').value;
+        const saldoAktualBaru = document.getElementById('rekSaldoAktualInput').value;
 
+        setLoadingState(true, 'Menyimpan kartu...');
+        gasClient.simpanRekening({
+          id: rekId,
+          nama,
+          tipe: document.getElementById('rekTipeInput').value,
+          noHint: document.getElementById('rekHintInput').value.trim(),
+          saldoAwal: document.getElementById('rekSaldoAwalInput').value,
+          minSaldo: document.getElementById('rekMinSaldoInput').value || 0,
+          warna: document.getElementById('rekWarnaInput').value,
+          bulanFilter: bln,
+          tahunFilter: thn
+        }).withSuccessHandler(data => {
+          const list = (data && data.rekening && data.rekening.daftar) || [];
+          const targetRek = list.find(r => String(r.id) === String(rekId) || r.nama === nama);
+          const perluSesuaikan = rekId && saldoAktualBaru !== '' && targetRek && Number(saldoAktualBaru) !== Number(targetRek.saldoAktual);
+
+          if (perluSesuaikan) {
+            gasClient.sesuaikanSaldoRekening({
+              namaRekening: nama,
+              saldoAktual: Number(saldoAktualBaru),
+              bulanFilter: bln,
+              tahunFilter: thn
+            }).withSuccessHandler(dataAkhir => {
+              renderRingkasan(dataAkhir, false);
+              rekSheetBackdrop.classList.remove('show');
+              showToast('Kartu & saldo aktual diperbarui');
+            });
+          } else {
+            renderRingkasan(data, false);
+            rekSheetBackdrop.classList.remove('show');
+            showToast('Kartu disimpan');
+          }
+        }).withFailureHandler(err => {
+          setLoadingState(false);
+          showToast('Gagal menyimpan: ' + err.message);
+        });
+      });
+      document.getElementById('atmCardsContainer').addEventListener('click', (e) => {
+        // 1. Klik tombol aksi di dalam kartu ATM (edit, transfer, mutasi, geser urutan, hapus)
+        const actionBtn = e.target.closest('[data-rek-action]');
+        if (actionBtn) {
+          e.stopPropagation();
+          const action = actionBtn.getAttribute('data-rek-action');
+          const id = actionBtn.getAttribute('data-id');
+          const nama = actionBtn.getAttribute('data-nama');
+          const list = (appData && appData.rekening && appData.rekening.daftar) || [];
+
+          if (action === 'move-left') {
+            geserUrutanKartu(id, -1);
+          } else if (action === 'move-right') {
+            geserUrutanKartu(id, 1);
+          } else if (action === 'transfer') {
+            bukaAddSheet('Transfer', nama);
+          } else if (action === 'mutasi') {
+            document.getElementById('filterRekeningTx').value = nama;
+            renderTabelTransaksi();
+            pindahTab('rekapan');
+          } else if (action === 'edit') {
+            const rek = list.find(r => String(r.id) === String(id));
+            if (rek) bukaRekSheet(rek);
+          } else if (action === 'delete') {
+            if (!confirm('Hapus kartu ATM / rekening ini?')) return;
+            const bln = document.getElementById('filterBulan').value;
+            const thn = document.getElementById('filterTahun').value;
+            setLoadingState(true, 'Menghapus kartu...');
+            gasClient.hapusRekening(id, bln, thn)
+              .withSuccessHandler(data => {
+                renderRingkasan(data, false);
+                showToast('Kartu berhasil dihapus');
+              })
+              .withFailureHandler(err => {
+                setLoadingState(false);
+                showToast('Gagal menghapus: ' + err.message);
+              });
+          }
+          return;
+        }
+
+        // 2. Klik panah kiri/kanan di bawah carousel ATM
+        const prevBtn = e.target.closest('#btnAtmSlidePrev');
+        if (prevBtn) {
+          const track = document.getElementById('atmCarouselTrack');
+          const cards = track ? Array.from(track.querySelectorAll('.phys-card')) : [];
+          const curIdx = cards.findIndex(c => c.classList.contains('is-active'));
+          gulirKeKartuAtm(curIdx - 1);
+          return;
+        }
+
+        const nextBtn = e.target.closest('#btnAtmSlideNext');
+        if (nextBtn) {
+          const track = document.getElementById('atmCarouselTrack');
+          const cards = track ? Array.from(track.querySelectorAll('.phys-card')) : [];
+          const curIdx = cards.findIndex(c => c.classList.contains('is-active'));
+          gulirKeKartuAtm(curIdx + 1);
+          return;
+        }
+
+        // 3. Klik titik indikator (dots) carousel ATM
+        const dotBtn = e.target.closest('.atm-dot');
+        if (dotBtn) {
+          const idx = Number(dotBtn.getAttribute('data-slide-idx')) || 0;
+          gulirKeKartuAtm(idx);
+        }
+      });
       document.getElementById('btnTambahRencana').addEventListener('click', () => bukaPlanSheet());
       document.getElementById('btnClosePlanSheet').addEventListener('click', () => planSheetBackdrop.classList.remove('show'));
       document.getElementById('planForm').addEventListener('submit', (e) => {
@@ -1844,7 +1949,89 @@
           tahunFilter: thn
         }).withSuccessHandler(d => { renderRingkasan(d, false); planSheetBackdrop.classList.remove('show'); showToast('Pos rencana ditambahkan'); });
       });
+      // 1. Tombol Salin Bulan Lalu
+      document.getElementById('btnSalinRencanaLalu').addEventListener('click', () => {
+        if (!appData || !appData.perencanaan) return;
+        const targetPeriode = appData.perencanaan.periode;
+        const prevPeriode = hitungPeriodeSebelumnya(targetPeriode);
+        const bln = document.getElementById('filterBulan').value;
+        const thn = document.getElementById('filterTahun').value;
 
+        setLoadingState(true, 'Menyalin rencana bulan lalu...');
+        gasClient.salinRencanaBulk(prevPeriode, targetPeriode, bln, thn)
+          .withSuccessHandler(data => {
+            renderRingkasan(data, false);
+            const jumlah = data._copiedCount !== undefined ? data._copiedCount : '';
+            showToast(jumlah === 0 ? 'Tidak ada rencana di bulan lalu' : `Berhasil menyalin ${jumlah} rencana`);
+          })
+          .withFailureHandler(err => {
+            setLoadingState(false);
+            showToast('Gagal menyalin: ' + err.message);
+          });
+      });
+      // 2. Klik tombol Realisasikan & Hapus pada Daftar Rencana Bulanan
+      document.getElementById('planChecklistContainer').addEventListener('click', (e) => {
+        const btnRealize = e.target.closest('[data-action="realize-plan"]');
+        if (btnRealize) {
+          const planId = btnRealize.getAttribute('data-id');
+          const daftar = (appData && appData.perencanaan && appData.perencanaan.daftarRencana) || [];
+          const item = daftar.find(r => String(r.id) === String(planId));
+          if (!item) return;
+
+          document.getElementById('realizePlanIdInput').value = item.id;
+          document.getElementById('realizePlanNamaText').textContent = item.nama;
+          document.getElementById('realizePlanKatText').textContent = item.kategori;
+          document.getElementById('realizePlanNominalText').textContent = formatRupiah(item.nominal);
+          document.getElementById('realizeTanggalInput').value = tanggalLokalIso(new Date());
+          realizeSheetBackdrop.classList.add('show');
+          return;
+        }
+
+        const btnDelete = e.target.closest('[data-action="delete-plan"]');
+        if (btnDelete) {
+          const planId = btnDelete.getAttribute('data-id');
+          const bln = document.getElementById('filterBulan').value;
+          const thn = document.getElementById('filterTahun').value;
+          setLoadingState(true, 'Menghapus pos rencana...');
+          gasClient.hapusItemPerencanaan(planId, bln, thn)
+            .withSuccessHandler(data => {
+              renderRingkasan(data, false);
+              showToast('Pos rencana dihapus');
+            })
+            .withFailureHandler(err => {
+              setLoadingState(false);
+              showToast('Gagal menghapus: ' + err.message);
+            });
+        }
+      });
+
+      // 3. Tutup & Submit Modal Realisasikan Pos Rencana
+      document.getElementById('btnCloseRealizeSheet').addEventListener('click', () => {
+        realizeSheetBackdrop.classList.remove('show');
+      });
+
+      document.getElementById('realizeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const bln = document.getElementById('filterBulan').value;
+        const thn = document.getElementById('filterTahun').value;
+        setLoadingState(true, 'Mencatat realisasi...');
+        gasClient.realisasikanRencana({
+          id: document.getElementById('realizePlanIdInput').value,
+          rekening: document.getElementById('realizeRekeningSelect').value,
+          tanggal: document.getElementById('realizeTanggalInput').value,
+          bulanFilter: bln,
+          tahunFilter: thn
+        })
+          .withSuccessHandler(data => {
+            renderRingkasan(data, false);
+            realizeSheetBackdrop.classList.remove('show');
+            showToast('Rencana berhasil direalisasikan');
+          })
+          .withFailureHandler(err => {
+            setLoadingState(false);
+            showToast('Gagal merealisasikan: ' + err.message);
+          });
+      });
       document.getElementById('btnOpenSettings').addEventListener('click', () => {
         settingsSheetBackdrop.classList.add('show');
         gasClient.cekStatusGeminiKey().withSuccessHandler(st => { document.getElementById('geminiKeyStatusText').textContent = st.hasKey ? `Terpasang (${st.masked})` : 'Belum dipasang (Mode Lokal)'; });
@@ -1879,6 +2066,7 @@
       document.getElementById('filterTahun').innerHTML = `<option value="${curY}">${curY}</option><option value="${now.getFullYear() + 1}">${now.getFullYear() + 1}</option><option value="ALL">Semua Tahun</option>`;
       document.getElementById('pdfBulan').value = curM;
       document.getElementById('pdfTahun').innerHTML = document.getElementById('filterTahun').innerHTML;
+      
       const cached = muatCacheLokal(); if (cached) renderRingkasan(cached, true);
       muatDataFilter(false);
     });
@@ -1886,20 +2074,15 @@
   <div id="syncOverlay" aria-hidden="true"><div class="sync-card"><div class="sync-spinner"></div><span id="syncOverlayText">Menyinkronkan data...</span></div></div>
 <script>
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js')
-      .then(() => console.log('Service Worker terdaftar!'))
-      .catch((err) => console.error('Gagal mendaftar SW:', err));
-  }
-  if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
         .then((reg) => {
-          // Paksa cek pembaruan setiap kali aplikasi dibuka
           reg.update();
           console.log('Service Worker aktif & mengecek update');
         })
         .catch((err) => console.error('Gagal mendaftar SW:', err));
     });
   }
+</script>
 </body>
 </html>
