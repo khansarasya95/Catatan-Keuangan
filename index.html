@@ -350,7 +350,7 @@
     .type-toggle-3 label { text-align: center; padding: 9px 4px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.04); font-size: 0.78rem; font-weight: 700; color: var(--muted); cursor: pointer; }
     .type-toggle-3 input:checked + label { background: rgba(16, 185, 129, 0.18); border-color: var(--emerald); color: #FFFFFF; }
     .pill-row { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
-    .cat-pill, .quick-chip { border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.05); color: var(--text); font-family: inherit; font-size: 0.74rem; font-weight: 700; padding: 7px 11px; border-radius: 999px; cursor: pointer; }
+    .cat-pill { border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.05); color: var(--text); font-family: inherit; font-size: 0.74rem; font-weight: 700; padding: 7px 11px; border-radius: 999px; cursor: pointer; }
     .cat-pill.active { background: rgba(56, 189, 248, 0.22); border-color: var(--cyan); color: #FFFFFF; }
     .field-group { margin-bottom: 12px; }
     .field-label { display: flex; justify-content: space-between; gap: 6px; font-size: 0.74rem; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
@@ -780,27 +780,15 @@
         </div>
         <div class="field-group">
           <div class="field-label"><span id="nominalLabelText">Nominal</span><span id="nominalPreview" style="color:#34D399;font-weight:800;">Rp0</span></div>
-          <input type="number" id="nominal" class="glass-input" inputmode="numeric" placeholder="Contoh: 25000" required />
-          <div class="pill-row" style="margin-top:8px;margin-bottom:0;">
-            <button type="button" class="quick-chip" data-add="10000">+10rb</button>
-            <button type="button" class="quick-chip" data-add="25000">+25rb</button>
-            <button type="button" class="quick-chip" data-add="50000">+50rb</button>
-            <button type="button" class="quick-chip" data-add="100000">+100rb</button>
-          </div>
+          <input type="text" id="nominal" class="glass-input" inputmode="numeric" autocomplete="off" placeholder="Contoh: Rp 25.000" required />
         </div>
         <div id="addAdminFeeGroup" class="field-group" style="display:none;">
           <div class="field-label"><span>Biaya Admin Transfer (Opsional)</span><span id="adminFeePreview" style="color:#FBBF24;font-weight:700;">Rp0</span></div>
-          <input type="number" id="trfAdminFee" class="glass-input" inputmode="numeric" min="0" placeholder="0 (atau 2500)" />
+          <input type="text" id="trfAdminFee" class="glass-input" inputmode="numeric" autocomplete="off" placeholder="Rp 0 (atau Rp 2.500)" />
         </div>
         <div class="field-group">
           <div class="field-label"><span id="ketLabelText">Keterangan</span></div>
           <input type="text" id="keterangan" class="glass-input" placeholder="Makan siang, gaji, tabungan..." />
-          <div id="quickPresetRow" class="pill-row" style="margin-top:8px;margin-bottom:0;">
-            <button type="button" class="quick-chip" data-preset="Makan Harian" data-jenis="Pengeluaran" data-cat="Kebutuhan">Makan</button>
-            <button type="button" class="quick-chip" data-preset="Ngopi / Jajan" data-jenis="Pengeluaran" data-cat="Reward">Ngopi</button>
-            <button type="button" class="quick-chip" data-preset="Setoran Tabungan" data-jenis="Pengeluaran" data-cat="Saving">Tabungan</button>
-            <button type="button" class="quick-chip" data-preset="Gaji Bulanan" data-jenis="Pemasukan" data-cat="Pemasukan">Gaji</button>
-          </div>
         </div>
         <div class="field-group">
           <div class="field-label"><span>Tanggal</span></div>
@@ -831,7 +819,7 @@
           <select id="editRekening" class="glass-select"><option value="">Tanpa Rekening</option></select>
         </div>
         <div class="field-group"><div class="field-label"><span>Nominal</span><span id="editNominalPreview" style="color:#34D399;font-weight:800;">Rp0</span></div>
-          <input type="number" id="editNominal" class="glass-input" inputmode="numeric" required />
+          <input type="text" id="editNominal" class="glass-input" inputmode="numeric" autocomplete="off" placeholder="Rp 0" required />
         </div>
         <div class="field-group"><div class="field-label"><span>Keterangan</span></div><input type="text" id="editKeterangan" class="glass-input" required /></div>
         <div class="field-group"><div class="field-label"><span>Tanggal</span></div><input type="date" id="editTanggal" class="glass-input" required /></div>
@@ -854,7 +842,7 @@
         <input type="hidden" id="rekIdInput" />
         <div id="rekEditAktualBox" class="field-group" style="display:none;padding:12px;border-radius:15px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.28);">
           <div class="field-label"><span style="color:#E0F2FE;font-weight:700;">Saldo Aktual Sekarang (Rp)</span><span id="rekEditSelisihBadge" style="color:#38BDF8;font-weight:800;">Sesuai catatan</span></div>
-          <input type="number" id="rekSaldoAktualInput" class="glass-input" inputmode="numeric" placeholder="0" />
+          <input type="text" id="rekSaldoAktualInput" class="glass-input" inputmode="numeric" autocomplete="off" placeholder="Rp 0" />
           <div style="font-size:0.69rem;color:var(--muted);margin-top:5px;">Ubah langsung jika saldo m-banking berbeda; selisihnya otomatis dicatat sebagai penyesuaian setelah profil kartu tersimpan.</div>
         </div>
         <div class="field-group"><div class="field-label"><span>Nama Bank / Kartu / Dompet</span></div><input type="text" id="rekNamaInput" class="glass-input" placeholder="Contoh: BJB, BCA Prioritas, Mandiri" required /></div>
@@ -865,8 +853,8 @@
           <div class="field-group"><div class="field-label"><span>4 Digit Akhir (Opsional)</span></div><input type="text" id="rekHintInput" class="glass-input" inputmode="numeric" maxlength="4" placeholder="1234" /></div>
         </div>
         <div class="pagu-grid-2">
-          <div class="field-group"><div class="field-label"><span>Saldo Awal (Rp)</span><span id="rekSaldoAwalPreview" style="color:#34D399;font-weight:800;">Rp0</span></div><input type="number" id="rekSaldoAwalInput" class="glass-input" inputmode="numeric" placeholder="0" required /></div>
-          <div class="field-group"><div class="field-label"><span>Batas Saldo Min (Opsional)</span></div><input type="number" id="rekMinSaldoInput" class="glass-input" inputmode="numeric" min="0" placeholder="Misal: 100000" /></div>
+          <div class="field-group"><div class="field-label"><span>Saldo Awal (Rp)</span><span id="rekSaldoAwalPreview" style="color:#34D399;font-weight:800;">Rp0</span></div><input type="text" id="rekSaldoAwalInput" class="glass-input" inputmode="numeric" autocomplete="off" placeholder="Rp 0" required /></div>
+          <div class="field-group"><div class="field-label"><span>Batas Saldo Min (Opsional)</span></div><input type="text" id="rekMinSaldoInput" class="glass-input" inputmode="numeric" autocomplete="off" placeholder="Misal: Rp 100.000" /></div>
         </div>
         <div class="field-group">
           <div class="field-label"><span>Desain & Warna Kartu</span></div>
@@ -912,7 +900,7 @@
             <select id="planKategoriInput" class="glass-select"><option value="Kebutuhan">Kebutuhan</option><option value="Reward">Reward</option><option value="Saving">Saving</option></select>
           </div>
           <div id="planNamaGroup" class="field-group"><div class="field-label"><span>Nama Pos</span></div><input type="text" id="planNamaInput" class="glass-input" placeholder="Contoh: Tagihan Listrik / Belanja Bulanan" /></div>
-          <div class="field-group"><div class="field-label"><span>Nominal (Rp)</span><span id="planNominalPreview" style="color:#34D399;font-weight:800;">Rp0</span></div><input type="number" id="planNominalInput" class="glass-input" inputmode="numeric" required /></div>
+          <div class="field-group"><div class="field-label"><span>Nominal (Rp)</span><span id="planNominalPreview" style="color:#34D399;font-weight:800;">Rp0</span></div><input type="text" id="planNominalInput" class="glass-input" inputmode="numeric" autocomplete="off" placeholder="Rp 0" required /></div>
           <div id="planTanggalGroup" class="field-group"><div class="field-label"><span id="planTanggalLabel">Tanggal Rencana</span></div><input type="date" id="planTanggalInput" class="glass-input" /></div>
           <div id="planRutinGroup" class="field-group" style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.2);">
             <input type="checkbox" id="planRutinInput" style="width:16px;height:16px;accent-color:#38BDF8;" />
@@ -974,6 +962,7 @@
     let kategoriInputDipilih = 'AUTO';
     let aiSudahDimuatOtomatis = false;
     let activeWalletCardId = null;
+    let activeEditRekSaldoAsli = null;
     let selectedTrendMonthIdx = null;
     let trendSeriesFilter = 'ALL';
     let trendViewMode = 'chart';
@@ -981,7 +970,7 @@
     let bestSurplusMonthIdx = null;
     let peakSpendMonthIdx = null;
 
-    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzWMHbxfQ7DSCq7BhP4sy6oYdzWh_wdXkIGZy05fBbGNxdVMWkECXBB2JYNN92ZKtV_/exec';
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxfjZiEJBcEDpmqA4v-r0LR5UJE3vbybM98BQczzgTFQ9Xb1FqfT9qJIo23DEM4uHIK/exec';
     const hasNativeGas = typeof google !== 'undefined' && google.script && google.script.run;
     const hasExternalGas = !hasNativeGas && typeof GAS_API_URL === 'string' && GAS_API_URL.startsWith('https://script.google.com/') && GAS_API_URL.includes('/exec');
 
@@ -1339,6 +1328,75 @@
     }
 
     function formatRupiah(n) { const num = Math.round(Number(n) || 0); return (num < 0 ? '-' : '') + 'Rp' + Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+    function parseAngkaCurrency(val) {
+      const trimmed = String(val ?? '').trim();
+      const isNegative = trimmed.startsWith('-');
+      const digits = trimmed.replace(/[^0-9]/g, '');
+      if (!digits) return 0;
+      const num = parseInt(digits, 10);
+      if (isNaN(num)) return 0;
+      return isNegative ? -num : num;
+    }
+    function formatInputCurrency(inputEl, allowNegative = false) {
+      const raw = String(inputEl.value || '');
+      const selStart = typeof inputEl.selectionStart === 'number' ? inputEl.selectionStart : raw.length;
+      const digitsBeforeCursor = raw.slice(0, selStart).replace(/[^0-9]/g, '').length;
+      const isNegative = allowNegative && raw.trim().startsWith('-');
+      const digits = raw.replace(/[^0-9]/g, '');
+      if (!digits) {
+        inputEl.value = isNegative ? '-' : '';
+        return 0;
+      }
+      const formatted = digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      const prefix = isNegative ? '-Rp ' : 'Rp ';
+      const newVal = prefix + formatted;
+      inputEl.value = newVal;
+      if (typeof inputEl.setSelectionRange === 'function') {
+        let targetPos = newVal.length;
+        if (digitsBeforeCursor === 0) {
+          targetPos = prefix.length;
+        } else {
+          let seen = 0;
+          for (let i = prefix.length; i < newVal.length; i++) {
+            if (/[0-9]/.test(newVal[i])) {
+              seen++;
+              if (seen === digitsBeforeCursor) {
+                targetPos = i + 1;
+                break;
+              }
+            }
+          }
+        }
+        try { inputEl.setSelectionRange(targetPos, targetPos); } catch (e) {}
+      }
+      return parseAngkaCurrency(newVal);
+    }
+    function setCurrencyValue(id, val, allowZero = false) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (val === '' || val === null || val === undefined) {
+        el.value = '';
+        return;
+      }
+      const num = Math.round(Number(val) || 0);
+      if (num === 0 && !allowZero) {
+        el.value = '';
+        return;
+      }
+      el.value = (num < 0 ? '-Rp ' : 'Rp ') + Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+    function perbaruiBadgeSelisihRek(angkaAktual) {
+      const badge = document.getElementById('rekEditSelisihBadge');
+      if (!badge || activeEditRekSaldoAsli === null) return;
+      const selisih = Number(angkaAktual) - Number(activeEditRekSaldoAsli);
+      if (selisih === 0) {
+        badge.textContent = 'Sesuai catatan';
+        badge.style.color = '#38BDF8';
+      } else {
+        badge.textContent = (selisih > 0 ? '+' : '') + formatRupiah(selisih);
+        badge.style.color = selisih > 0 ? '#34D399' : '#FB7185';
+      }
+    }
     function formatRupiahKoma(n) { const num = Math.round(Number(n) || 0); return (num < 0 ? '-' : '') + 'Rp' + Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
     function formatRupiahRingkas(n) { const num = Math.round(Number(n) || 0), abs = Math.abs(num), s = num < 0 ? '-' : ''; if (abs >= 1e9) return s + 'Rp' + (abs / 1e9).toFixed(1).replace(/\.0$/, '').replace('.', ',') + 'M'; if (abs >= 1e6) return s + 'Rp' + (abs / 1e6).toFixed(1).replace(/\.0$/, '').replace('.', ',') + 'jt'; if (abs >= 1e3) return s + 'Rp' + Math.round(abs / 1e3) + 'rb'; return s + 'Rp' + abs; }
     function buatNamaBulanPenuh(b) { return ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][(Number(b) || 1) - 1] || 'Januari'; }
@@ -1547,7 +1605,7 @@
       document.getElementById('editJenis').value = tx.jenis || 'Pengeluaran';
       document.getElementById('editKategori').value = tx.kategori || 'Kebutuhan';
       document.getElementById('editRekening').value = tx.rekening || '';
-      document.getElementById('editNominal').value = Number(tx.nominal) || 0;
+      setCurrencyValue('editNominal', tx.nominal, true);
       document.getElementById('editNominalPreview').textContent = formatRupiah(tx.nominal || 0);
       document.getElementById('editKeterangan').value = tx.keterangan || '';
       document.getElementById('editTanggal').value = tx.tanggal || tanggalLokalIso(new Date());
@@ -1678,7 +1736,16 @@
       document.getElementById('btnSubmitTx').textContent = isTrf ? 'Proses Transfer' : 'Simpan Transaksi';
     }
 
+    function resetAddSheetForm() {
+      document.getElementById('financeForm').reset();
+      kategoriInputDipilih = 'AUTO';
+      document.querySelectorAll('#addCatRow .cat-pill').forEach(p => p.classList.toggle('active', p.getAttribute('data-cat') === 'AUTO'));
+      document.getElementById('nominalPreview').textContent = 'Rp0';
+      document.getElementById('adminFeePreview').textContent = 'Rp0';
+    }
+
     function bukaAddSheet(mode = 'Pengeluaran', rekAsalPreset = '') {
+      resetAddSheetForm();
       document.getElementById('tanggal').value = tanggalLokalIso(new Date());
       const list = (appData && appData.rekening && appData.rekening.daftar) || [], act = rekAsalPreset || getActiveRekeningNama();
       if (mode === 'Transfer') { document.getElementById('transferTx').checked = true; if (act) document.getElementById('trfAsal').value = act; }
@@ -1688,21 +1755,33 @@
 
     function bukaRekSheet(rek = null, presetTipe = null) {
       const isEdit = Boolean(rek);
+      const warna = isEdit && ['blue', 'emerald', 'amber', 'indigo', 'rose'].includes(rek.warna) ? rek.warna : 'rose';
       document.getElementById('rekSheetTitle').textContent = isEdit ? 'Edit Kartu & Sesuaikan Saldo' : 'Tambah Kartu ATM / Rekening';
       document.getElementById('rekIdInput').value = isEdit ? rek.id : '';
       document.getElementById('rekNamaInput').value = isEdit ? rek.nama : (presetTipe === 'Tunai' ? 'Dompet Tunai' : '');
       document.getElementById('rekTipeInput').value = isEdit ? rek.tipe : (presetTipe || 'Platinum Debit');
       document.getElementById('rekHintInput').value = isEdit ? (rek.noHint || '') : '';
-      document.getElementById('rekSaldoAwalInput').value = isEdit ? rek.saldoAwal : '';
-      document.getElementById('rekMinSaldoInput').value = isEdit && rek.minSaldo ? rek.minSaldo : '';
+      setCurrencyValue('rekSaldoAwalInput', isEdit ? rek.saldoAwal : '', isEdit);
+      document.getElementById('rekSaldoAwalPreview').textContent = formatRupiah(isEdit ? rek.saldoAwal : 0);
+      setCurrencyValue('rekMinSaldoInput', isEdit && rek.minSaldo ? rek.minSaldo : '');
+      document.getElementById('rekWarnaInput').value = warna;
+      document.querySelectorAll('#rekColorDots .theme-choice-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-color') === warna));
       document.getElementById('rekEditAktualBox').style.display = isEdit ? 'block' : 'none';
-      if (isEdit) document.getElementById('rekSaldoAktualInput').value = rek.saldoAktual;
+      if (isEdit) {
+        activeEditRekSaldoAsli = Number(rek.saldoAktual) || 0;
+        setCurrencyValue('rekSaldoAktualInput', activeEditRekSaldoAsli, true);
+        perbaruiBadgeSelisihRek(activeEditRekSaldoAsli);
+      } else {
+        activeEditRekSaldoAsli = null;
+        document.getElementById('rekSaldoAktualInput').value = '';
+      }
       rekSheetBackdrop.classList.add('show');
     }
 
     function bukaPlanSheet() {
       const plan = appData && appData.perencanaan ? appData.perencanaan : null;
       document.getElementById('planForm').reset();
+      document.getElementById('planNominalPreview').textContent = 'Rp0';
       document.getElementById('planTipeInput').value = 'POS_RENCANA';
       document.getElementById('planKatGroup').style.display = 'block';
       document.getElementById('planNamaGroup').style.display = 'block';
@@ -1747,6 +1826,50 @@
       document.querySelectorAll('input[name="jenisTx"]').forEach(r => r.addEventListener('change', sesuaikanModeAddSheet));
       document.querySelectorAll('#addCatRow .cat-pill').forEach(p => p.addEventListener('click', () => { kategoriInputDipilih = p.getAttribute('data-cat'); document.querySelectorAll('#addCatRow .cat-pill').forEach(b => b.classList.toggle('active', b === p)); }));
 
+      // Quick chips pilih rekening di modal tambah transaksi
+      document.getElementById('addRekQuickChips').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pick-rek]');
+        if (!btn) return;
+        const nama = btn.getAttribute('data-pick-rek');
+        document.getElementById('rekeningTx').value = nama;
+        document.querySelectorAll('#addRekQuickChips .cat-pill').forEach(p => p.classList.toggle('active', p === btn));
+      });
+      document.getElementById('rekeningTx').addEventListener('change', (e) => {
+        const val = e.target.value;
+        document.querySelectorAll('#addRekQuickChips .cat-pill').forEach(p => p.classList.toggle('active', p.getAttribute('data-pick-rek') === val));
+      });
+
+      // Pilihan desain & warna kartu ATM
+      document.getElementById('rekColorDots').addEventListener('click', (e) => {
+        const btn = e.target.closest('.theme-choice-btn');
+        if (!btn) return;
+        const color = btn.getAttribute('data-color');
+        document.getElementById('rekWarnaInput').value = color;
+        document.querySelectorAll('#rekColorDots .theme-choice-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+
+      // Auto-format currency real-time untuk seluruh input nominal
+      const currencyBindings = [
+        { id: 'nominal', preview: 'nominalPreview', allowNegative: false },
+        { id: 'trfAdminFee', preview: 'adminFeePreview', allowNegative: false },
+        { id: 'editNominal', preview: 'editNominalPreview', allowNegative: false },
+        { id: 'rekSaldoAwalInput', preview: 'rekSaldoAwalPreview', allowNegative: true },
+        { id: 'planNominalInput', preview: 'planNominalPreview', allowNegative: false },
+        { id: 'rekSaldoAktualInput', preview: null, allowNegative: true, onInput: perbaruiBadgeSelisihRek },
+        { id: 'rekMinSaldoInput', preview: null, allowNegative: false }
+      ];
+      currencyBindings.forEach(item => {
+        const el = document.getElementById(item.id);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          const angka = formatInputCurrency(el, item.allowNegative);
+          if (item.preview) {
+            document.getElementById(item.preview).textContent = formatRupiah(angka);
+          }
+          if (typeof item.onInput === 'function') item.onInput(angka);
+        });
+      });
+
       // Tombol Edit pada Transaksi Terakhir (Beranda) & Tabel Database (Rekapan)
       document.getElementById('recentTxContainer').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-action="edit-tx"]');
@@ -1765,20 +1888,19 @@
       });
 
       document.getElementById('btnCloseEditSheet').addEventListener('click', () => editSheetBackdrop.classList.remove('show'));
-      document.getElementById('editNominal').addEventListener('input', (e) => {
-        document.getElementById('editNominalPreview').textContent = formatRupiah(e.target.value || 0);
-      });
-
       document.getElementById('editTxForm').addEventListener('submit', (e) => {
         e.preventDefault();
+        const nominal = parseAngkaCurrency(document.getElementById('editNominal').value);
+        if (nominal <= 0) { showToast('Nominal transaksi harus lebih dari Rp0'); return; }
         const bln = document.getElementById('filterBulan').value, thn = document.getElementById('filterTahun').value;
+        setLoadingState(true, 'Menyimpan perubahan...');
         gasClient.editTransaksi({
           id: document.getElementById('editTxId').value,
           barisSheet: Number(document.getElementById('editBarisSheet').value) || 0,
           jenis: document.getElementById('editJenis').value,
           kategori: document.getElementById('editKategori').value,
           rekening: document.getElementById('editRekening').value,
-          nominal: document.getElementById('editNominal').value,
+          nominal,
           keterangan: document.getElementById('editKeterangan').value.trim(),
           tanggal: document.getElementById('editTanggal').value,
           bulanFilter: bln,
@@ -1787,7 +1909,7 @@
           renderRingkasan(data, false);
           editSheetBackdrop.classList.remove('show');
           showToast('Transaksi berhasil diperbarui');
-        }).withFailureHandler(err => showToast('Gagal memperbarui: ' + err.message));
+        }).withFailureHandler(err => { setLoadingState(false); showToast('Gagal memperbarui: ' + err.message); });
       });
 
       document.getElementById('btnDeleteTx').addEventListener('click', () => {
@@ -1806,12 +1928,19 @@
         e.preventDefault();
         const jenis = document.querySelector('input[name="jenisTx"]:checked').value;
         const bln = document.getElementById('filterBulan').value, thn = document.getElementById('filterTahun').value;
+        const nominal = parseAngkaCurrency(document.getElementById('nominal').value);
+        if (nominal <= 0) { showToast('Nominal transaksi harus lebih dari Rp0'); return; }
+        const biayaAdmin = parseAngkaCurrency(document.getElementById('trfAdminFee').value);
         if (jenis === 'Transfer') {
-          gasClient.transferAntarRekening({ id: generateUniqueTxId(), tanggal: document.getElementById('tanggal').value, rekAsal: document.getElementById('trfAsal').value, rekTujuan: document.getElementById('trfTujuan').value, nominal: document.getElementById('nominal').value, biayaAdmin: document.getElementById('trfAdminFee').value || 0, keterangan: document.getElementById('keterangan').value.trim(), bulanFilter: bln, tahunFilter: thn })
-            .withSuccessHandler(data => { renderRingkasan(data, false); addSheetBackdrop.classList.remove('show'); showToast('Transfer berhasil'); });
+          setLoadingState(true, 'Memproses transfer...');
+          gasClient.transferAntarRekening({ id: generateUniqueTxId(), tanggal: document.getElementById('tanggal').value, rekAsal: document.getElementById('trfAsal').value, rekTujuan: document.getElementById('trfTujuan').value, nominal, biayaAdmin, keterangan: document.getElementById('keterangan').value.trim(), bulanFilter: bln, tahunFilter: thn })
+            .withSuccessHandler(data => { renderRingkasan(data, false); resetAddSheetForm(); addSheetBackdrop.classList.remove('show'); showToast('Transfer berhasil'); })
+            .withFailureHandler(err => { setLoadingState(false); showToast('Gagal transfer: ' + err.message); });
         } else {
-          gasClient.simpanTransaksi({ id: generateUniqueTxId(), tanggal: document.getElementById('tanggal').value, jenis, kategori: kategoriInputDipilih, keterangan: document.getElementById('keterangan').value.trim(), nominal: document.getElementById('nominal').value, rekening: document.getElementById('rekeningTx').value, bulanFilter: bln, tahunFilter: thn })
-            .withSuccessHandler(data => { renderRingkasan(data, false); addSheetBackdrop.classList.remove('show'); showToast('Transaksi tersimpan'); });
+          setLoadingState(true, 'Menyimpan transaksi...');
+          gasClient.simpanTransaksi({ id: generateUniqueTxId(), tanggal: document.getElementById('tanggal').value, jenis, kategori: kategoriInputDipilih, keterangan: document.getElementById('keterangan').value.trim(), nominal, rekening: document.getElementById('rekeningTx').value, bulanFilter: bln, tahunFilter: thn })
+            .withSuccessHandler(data => { renderRingkasan(data, false); resetAddSheetForm(); addSheetBackdrop.classList.remove('show'); showToast('Transaksi tersimpan'); })
+            .withFailureHandler(err => { setLoadingState(false); showToast('Gagal menyimpan: ' + err.message); });
         }
       });
 
@@ -1825,7 +1954,10 @@
         const nama = document.getElementById('rekNamaInput').value.trim();
         const bln = document.getElementById('filterBulan').value;
         const thn = document.getElementById('filterTahun').value;
-        const saldoAktualBaru = document.getElementById('rekSaldoAktualInput').value;
+        const saldoAktualRaw = document.getElementById('rekSaldoAktualInput').value.trim();
+        const saldoAktualBaru = (saldoAktualRaw === '' || saldoAktualRaw === '-') ? '' : parseAngkaCurrency(saldoAktualRaw);
+        const saldoAwal = parseAngkaCurrency(document.getElementById('rekSaldoAwalInput').value);
+        const minSaldo = Math.max(0, parseAngkaCurrency(document.getElementById('rekMinSaldoInput').value));
 
         setLoadingState(true, 'Menyimpan kartu...');
         gasClient.simpanRekening({
@@ -1833,8 +1965,8 @@
           nama,
           tipe: document.getElementById('rekTipeInput').value,
           noHint: document.getElementById('rekHintInput').value.trim(),
-          saldoAwal: document.getElementById('rekSaldoAwalInput').value,
-          minSaldo: document.getElementById('rekMinSaldoInput').value || 0,
+          saldoAwal,
+          minSaldo,
           warna: document.getElementById('rekWarnaInput').value,
           bulanFilter: bln,
           tahunFilter: thn
@@ -1853,6 +1985,9 @@
               renderRingkasan(dataAkhir, false);
               rekSheetBackdrop.classList.remove('show');
               showToast('Kartu & saldo aktual diperbarui');
+            }).withFailureHandler(err => {
+              setLoadingState(false);
+              showToast('Gagal menyesuaikan saldo: ' + err.message);
             });
           } else {
             renderRingkasan(data, false);
@@ -1935,19 +2070,23 @@
       document.getElementById('btnClosePlanSheet').addEventListener('click', () => planSheetBackdrop.classList.remove('show'));
       document.getElementById('planForm').addEventListener('submit', (e) => {
         e.preventDefault();
+        const nominal = parseAngkaCurrency(document.getElementById('planNominalInput').value);
+        if (nominal <= 0) { showToast('Nominal rencana harus lebih dari Rp0'); return; }
         const periode = appData.perencanaan.periode, bln = document.getElementById('filterBulan').value, thn = document.getElementById('filterTahun').value;
+        setLoadingState(true, 'Menyimpan rencana...');
         gasClient.simpanItemPerencanaan({
           tipe: 'POS_RENCANA',
           periode,
           kategori: document.getElementById('planKategoriInput').value,
           nama: document.getElementById('planNamaInput').value.trim(),
-          nominal: document.getElementById('planNominalInput').value,
+          nominal,
           targetTanggal: document.getElementById('planTanggalInput').value || `${periode}-01`,
           status: 'RENCANA',
           rutin: document.getElementById('planRutinInput').checked,
           bulanFilter: bln,
           tahunFilter: thn
-        }).withSuccessHandler(d => { renderRingkasan(d, false); planSheetBackdrop.classList.remove('show'); showToast('Pos rencana ditambahkan'); });
+        }).withSuccessHandler(d => { renderRingkasan(d, false); planSheetBackdrop.classList.remove('show'); showToast('Pos rencana ditambahkan'); })
+          .withFailureHandler(err => { setLoadingState(false); showToast('Gagal menyimpan rencana: ' + err.message); });
       });
       // 1. Tombol Salin Bulan Lalu
       document.getElementById('btnSalinRencanaLalu').addEventListener('click', () => {
@@ -2032,6 +2171,33 @@
             showToast('Gagal merealisasikan: ' + err.message);
           });
       });
+      // Klik bulan pada strip tren & grafik batang di tab Rekapan
+      document.getElementById('trendMonthStrip').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-trend-month-idx]');
+        if (!chip || !appData) return;
+        selectedTrendMonthIdx = Number(chip.getAttribute('data-trend-month-idx'));
+        renderTrendChart(appData.trenBulanan || [], appData.tahunTren);
+      });
+      document.getElementById('trendCanvas').addEventListener('click', (e) => {
+        if (!appData || !trendBarHitboxes.length) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const hit = trendBarHitboxes.find(b => x >= b.xStart && x <= b.xEnd);
+        if (hit) {
+          selectedTrendMonthIdx = hit.idx;
+          renderTrendChart(appData.trenBulanan || [], appData.tahunTren);
+        }
+      });
+
+      // Chip prompt cepat AI Advisor
+      document.querySelectorAll('.ai-chip[data-prompt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const prompt = btn.getAttribute('data-prompt');
+          document.getElementById('aiQuestionInput').value = prompt;
+          jalankanAnalisisAi(prompt);
+        });
+      });
+
       document.getElementById('btnOpenSettings').addEventListener('click', () => {
         settingsSheetBackdrop.classList.add('show');
         gasClient.cekStatusGeminiKey().withSuccessHandler(st => { document.getElementById('geminiKeyStatusText').textContent = st.hasKey ? `Terpasang (${st.masked})` : 'Belum dipasang (Mode Lokal)'; });
