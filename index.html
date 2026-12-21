@@ -535,6 +535,7 @@
             </div>
           </div>
           <div class="vault-sub" id="planTotalRencanaSub">Sisa Belum Terealisasi: Rp0</div>
+          <div id="planSelisihSub" class="vault-sub" style="margin-top:4px;font-weight:700;">Selisih Realisasi vs Rencana: Rp0</div>
 
           <button type="button" class="glass-btn primary" id="btnTambahRencana" style="width:100%;margin-top:12px;">+ Pos Rencana</button>
         </section>
@@ -915,13 +916,38 @@
       <div class="sheet-head"><span class="sheet-title">Realisasikan Pos Rencana</span><button type="button" class="icon-btn" id="btnCloseRealizeSheet">✕</button></div>
       <form id="realizeForm">
         <input type="hidden" id="realizePlanIdInput" />
+        <input type="hidden" id="realizePlanNominalAsli" value="0" />
         <div class="pagu-summary-box" style="align-items:center;">
-          <div><div style="color:var(--muted);font-size:0.68rem;">Pos Rencana</div><div id="realizePlanNamaText" style="font-weight:800;font-size:0.88rem;color:#F8FAFC;">-</div><div id="realizePlanKatText" style="font-size:0.7rem;color:var(--cyan);margin-top:2px;">Kategori</div></div>
-          <div style="text-align:right;"><div style="color:var(--muted);font-size:0.68rem;">Nominal</div><div id="realizePlanNominalText" style="font-weight:800;font-size:0.95rem;color:#34D399;">Rp0</div></div>
+          <div>
+            <div style="color:var(--muted);font-size:0.68rem;">Pos Rencana</div>
+            <div id="realizePlanNamaText" style="font-weight:800;font-size:0.88rem;color:#F8FAFC;">-</div>
+            <div id="realizePlanKatText" style="font-size:0.7rem;color:var(--cyan);margin-top:2px;">Kategori</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="color:var(--muted);font-size:0.68rem;">Target Rencana</div>
+            <div id="realizePlanNominalText" style="font-weight:800;font-size:0.95rem;color:#94A3B8;">Rp0</div>
+          </div>
         </div>
-        <div class="field-group"><div class="field-label"><span>Kartu ATM / Sumber Dana Pembayaran</span></div><select id="realizeRekeningSelect" class="glass-select"><option value="">Tanpa Rekening</option></select></div>
-        <div class="field-group"><div class="field-label"><span>Tanggal Realisasi</span></div><input type="date" id="realizeTanggalInput" class="glass-input" required /></div>
-        <button type="submit" id="btnSubmitRealize" class="glass-btn primary" style="width:100%;padding:12px;">Catat & Potong Saldo ATM</button>
+        <div class="field-group">
+          <div class="field-label"><span>Kartu ATM / Sumber Dana Pembayaran</span></div>
+          <select id="realizeRekeningSelect" class="glass-select"><option value="">Tanpa Rekening</option></select>
+        </div>
+        <div class="field-group">
+          <div class="field-label">
+            <span>Nominal Aktual (Rp)</span>
+            <span id="realizeSelisihPreview" style="color:#38BDF8;font-weight:800;">Selisih: Pas (Rp0)</span>
+          </div>
+          <input type="text" id="realizeNominalInput" class="glass-input" inputmode="numeric" autocomplete="off" placeholder="Rp 0" required />
+        </div>
+        <div class="field-group">
+          <div class="field-label"><span>Catatan Selisih (Opsional)</span></div>
+          <input type="text" id="realizeCatatanInput" class="glass-input" placeholder="Misal: tarif naik, promo, beli tambahan" />
+        </div>
+        <div class="field-group">
+          <div class="field-label"><span>Tanggal Realisasi</span></div>
+          <input type="date" id="realizeTanggalInput" class="glass-input" required />
+        </div>
+        <button type="submit" id="btnSubmitRealize" class="glass-btn primary" style="width:100%;padding:12px;">Catat Aktual & Potong Saldo ATM</button>
       </form>
     </div>
   </div>
@@ -1183,7 +1209,7 @@
       const totalDirencanakan = daftarRencana.reduce((a, b) => a + (Number(b.nominal) || 0), 0);
       const totalRealisasiPerencanaan = daftarRencana
         .filter(r => r.status === 'TEREALISASI')
-        .reduce((a, b) => a + (Number(b.nominal) || 0), 0);
+        .reduce((a, b) => a + (Number(b.nominalRealisasi ?? b.nominal) || 0), 0);
       const alokasiRencana = ['Kebutuhan', 'Reward', 'Saving'].map(kat => ({
         kategori: kat,
         totalDirencanakan: daftarRencana.filter(r => r.kategori === kat).reduce((a, b) => a + (Number(b.nominal) || 0), 0)
@@ -1296,9 +1322,31 @@
       if (methodName === 'realisasikanRencana') {
         const arg0 = args[0], item = db.rencana.find(r => String(r.id) === String(arg0.id));
         if (item && item.status !== 'TEREALISASI') {
+          const rencanaNom = Number(item.nominal) || 0;
+          const aktualNom = (arg0.nominalRealisasi !== undefined && arg0.nominalRealisasi !== null && arg0.nominalRealisasi !== '')
+            ? Math.max(0, Number(arg0.nominalRealisasi) || 0)
+            : rencanaNom;
+          const selisih = aktualNom - rencanaNom;
+          const catatan = String(arg0.catatan || '').trim();
+          const txId = generateUniqueTxId();
+
           item.status = 'TEREALISASI';
+          item.nominalRealisasi = aktualNom;
+          item.selisih = selisih;
+          item.txId = txId;
+          item.catatanRealisasi = catatan;
+
           const nextRow = db.transaksi.reduce((m, t) => Math.max(m, Number(t.barisSheet) || 1), 1) + 1;
-          db.transaksi.push({ id: generateUniqueTxId(), barisSheet: nextRow, tanggal: arg0.tanggal, jenis: 'Pengeluaran', kategori: item.kategori || 'Kebutuhan', nominal: Number(item.nominal) || 0, keterangan: item.nama, rekening: arg0.rekening || '' });
+          db.transaksi.push({
+            id: txId,
+            barisSheet: nextRow,
+            tanggal: arg0.tanggal,
+            jenis: 'Pengeluaran',
+            kategori: item.kategori || 'Kebutuhan',
+            nominal: aktualNom,
+            keterangan: catatan ? `${item.nama} (${catatan})` : item.nama,
+            rekening: arg0.rekening || ''
+          });
           saveDemoDb(db);
         }
         return buildLocalRingkasan(arg0.bulanFilter, arg0.tahunFilter);
@@ -1460,6 +1508,23 @@
       } else {
         badge.textContent = (selisih > 0 ? '+' : '') + formatRupiah(selisih);
         badge.style.color = selisih > 0 ? '#34D399' : '#FB7185';
+      }
+    }
+    function updateRealizeSelisihPreview() {
+      const target = Number(document.getElementById('realizePlanNominalAsli').value) || 0;
+      const aktual = parseAngkaCurrency(document.getElementById('realizeNominalInput').value);
+      const diff = aktual - target;
+      const el = document.getElementById('realizeSelisihPreview');
+      if (!el) return;
+      if (diff === 0) {
+        el.textContent = 'Selisih: Pas (Rp0)';
+        el.style.color = '#38BDF8';
+      } else if (diff > 0) {
+        el.textContent = `Lebih: +${formatRupiah(diff)}`;
+        el.style.color = '#FB7185';
+      } else {
+        el.textContent = `Hemat: -${formatRupiah(Math.abs(diff))}`;
+        el.style.color = '#34D399';
       }
     }
     function formatRupiahKoma(n) { const num = Math.round(Number(n) || 0); return (num < 0 ? '-' : '') + 'Rp' + Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -1839,13 +1904,31 @@ function selesaiSimpanForm(btn, defaultText) {
       document.getElementById('planPeriodePill').textContent = `Rencana ${plan.labelPeriode}`;
       const daftar = Array.isArray(plan.daftarRencana) ? plan.daftarRencana : [];
       const totalRencana = daftar.reduce((s, item) => s + (Number(item.nominal) || 0), 0);
+      const itemSelesai = daftar.filter(item => item.status === 'TEREALISASI');
+      const totalRencanaSelesai = itemSelesai.reduce((s, item) => s + (Number(item.nominal) || 0), 0);
       const totalRealisasi = typeof plan.totalRealisasiPerencanaan === 'number'
         ? plan.totalRealisasiPerencanaan
-        : daftar.filter(item => item.status === 'TEREALISASI').reduce((s, item) => s + (Number(item.nominal) || 0), 0);
-      const sisaBelumRealisasi = Math.max(0, totalRencana - totalRealisasi);
+        : itemSelesai.reduce((s, item) => s + (Number(item.nominalRealisasi ?? item.nominal) || 0), 0);
+      const sisaBelumRealisasi = Math.max(0, totalRencana - totalRencanaSelesai);
+      const totalSelisih = totalRealisasi - totalRencanaSelesai;
+
       document.getElementById('planEstimasiVal').textContent = formatRupiah(totalRencana);
       document.getElementById('planEstimasiKeluarVal').textContent = formatRupiah(totalRealisasi);
       document.getElementById('planTotalRencanaSub').textContent = `Sisa Belum Terealisasi: ${formatRupiah(sisaBelumRealisasi)}`;
+
+      const selisihSubEl = document.getElementById('planSelisihSub');
+      if (selisihSubEl) {
+        if (itemSelesai.length === 0 || totalSelisih === 0) {
+          selisihSubEl.textContent = 'Selisih Realisasi vs Rencana: Pas (Rp0)';
+          selisihSubEl.style.color = '#38BDF8';
+        } else if (totalSelisih > 0) {
+          selisihSubEl.textContent = `Selisih Realisasi vs Rencana: Lebih +${formatRupiah(totalSelisih)}`;
+          selisihSubEl.style.color = '#FB7185';
+        } else {
+          selisihSubEl.textContent = `Selisih Realisasi vs Rencana: Hemat -${formatRupiah(Math.abs(totalSelisih))}`;
+          selisihSubEl.style.color = '#34D399';
+        }
+      }
       const colorMap = { Kebutuhan: '#38BDF8', Reward: '#FBBF24', Saving: '#10B981' }, basis = totalRencana;
       document.getElementById('planWalletTrack').innerHTML = ['Kebutuhan', 'Reward', 'Saving'].map(kat => {
         const f = (plan.alokasiRencana || []).find(a => a.kategori === kat), val = f ? (Number(f.totalDirencanakan) || 0) : 0, porsi = basis > 0 ? Math.round((val / basis) * 100) : 0;
@@ -2741,6 +2824,10 @@ document.getElementById('planForm').addEventListener('submit', (e) => {
           document.getElementById('realizePlanNamaText').textContent = item.nama;
           document.getElementById('realizePlanKatText').textContent = item.kategori;
           document.getElementById('realizePlanNominalText').textContent = formatRupiah(item.nominal);
+          document.getElementById('realizePlanNominalAsli').value = item.nominal || 0;
+          setCurrencyValue('realizeNominalInput', item.nominal || 0, true);
+          document.getElementById('realizeCatatanInput').value = '';
+          updateRealizeSelisihPreview();
           document.getElementById('realizeTanggalInput').value = tanggalLokalIso(new Date());
           const selRek = document.getElementById('realizeRekeningSelect');
           const actRek = getActiveRekeningNama();
@@ -2781,19 +2868,26 @@ document.getElementById('planForm').addEventListener('submit', (e) => {
         if (!isSubmitting) realizeSheetBackdrop.classList.remove('show');
       });
 
+      document.getElementById('realizeNominalInput').addEventListener('input', (e) => {
+        formatInputCurrency(e.currentTarget, false);
+        updateRealizeSelisihPreview();
+      });
+
       document.getElementById('realizeForm').addEventListener('submit', (e) => {
         e.preventDefault();
         if (isSubmitting) return;
         const bln = document.getElementById('filterBulan').value;
         const thn = document.getElementById('filterTahun').value;
         const btnSubmit = document.getElementById('btnSubmitRealize');
-        const defaultText = 'Catat & Potong Saldo ATM';
+        const defaultText = 'Catat Aktual & Potong Saldo ATM';
         isSubmitting = true;
         setButtonLoading(btnSubmit, true, 'Mencatat...', defaultText);
         setLoadingState(true, 'Mencatat realisasi...');
         gasClient.realisasikanRencana({
           id: document.getElementById('realizePlanIdInput').value,
           rekening: document.getElementById('realizeRekeningSelect').value,
+          nominalRealisasi: parseAngkaCurrency(document.getElementById('realizeNominalInput').value),
+          catatan: document.getElementById('realizeCatatanInput').value.trim(),
           tanggal: document.getElementById('realizeTanggalInput').value,
           bulanFilter: bln,
           tahunFilter: thn
