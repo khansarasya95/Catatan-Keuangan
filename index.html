@@ -3110,17 +3110,15 @@ document.getElementById('planForm').addEventListener('submit', (e) => {
       document.getElementById('filterTahun').innerHTML = `<option value="${curY}">${curY}</option><option value="${now.getFullYear() + 1}">${now.getFullYear() + 1}</option><option value="ALL">Semua Tahun</option>`;
       document.getElementById('pdfBulan').value = curM;
       document.getElementById('pdfTahun').innerHTML = document.getElementById('filterTahun').innerHTML;
-
       const cached = muatCacheLokal(); if (cached) renderRingkasan(cached, true);
       muatDataFilter(false);
-
       // Menangkap Web Shortcut (?quick=Pengeluaran / Pemasukan / Transfer)
       const params = new URLSearchParams(window.location.search);
       const quickMode = params.get('quick');
       if (['Pengeluaran', 'Pemasukan', 'Transfer'].includes(quickMode)) {
         bukaAddSheet(quickMode);
         window.history.replaceState({}, document.title, window.location.pathname);
-      
+      }
     });
   </script>
   <div id="syncOverlay" aria-hidden="true"><div class="sync-card"><div class="sync-spinner"></div><span id="syncOverlayText">Menyinkronkan data...</span></div></div>
