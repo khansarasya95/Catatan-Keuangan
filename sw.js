@@ -1,5 +1,5 @@
 // Ubah angka versi ini (misalnya v2, v3) setiap kali Anda melakukan update besar
-const CACHE_NAME = 'keuangan-app-v2.3';
+const CACHE_NAME = 'keuangan-app-v2.4';
 self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
